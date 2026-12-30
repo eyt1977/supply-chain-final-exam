@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数智供应链管理 · 两套卷子</title>
+<style>
+  /* 冰露细胞 Dew Cells：#F0FBF8 冰露白 / #C6EAE5 细胞浅青 / #9BCFD8 冰露蓝 / #D7DDF4 膜质淡紫 / #627C91 深层标本蓝 */
+  :root{
+    --bg1:#d7ddf4; --bg2:#c6eae5; --card:#f0fbf8; --ink:#2f4d5f; --muted:#627c91;
+    --accent:#627c91; --accent-soft:#d7ddf4; --blue:#4a7d94; --blue-soft:#9bcfd8;
+    --green:#1f6b5c; --green-soft:#c6eae5; --amber:#4a5578; --amber-soft:#d7ddf4;
+    --line:#9bcfd8; --radius:20px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{--bg1:#22384a;--bg2:#1d3a3a;--card:#2b4757;--ink:#f0fbf8;--muted:#c6eae5;
+      --accent:#9bcfd8;--accent-soft:#35566b;--blue:#9bcfd8;--blue-soft:#35566b;
+      --green:#c6eae5;--green-soft:#24504a;--amber:#d7ddf4;--amber-soft:#3a4470;--line:#4a6d82;}
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,var(--bg1),var(--bg2));background-attachment:fixed;color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:19px;line-height:1.75;padding:20px 16px 48px}
+  .wrap{max-width:680px;margin:0 auto}
+  header{padding:12px 4px 20px}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px;color:var(--accent);
+    font-family:Georgia,"Songti SC","SimSun",serif;letter-spacing:1px}
+  .sub{color:var(--muted);margin:0}
+  .summary{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}
+  .pill{background:var(--accent-soft);color:var(--accent);font-weight:700;
+    border-radius:999px;padding:6px 16px;font-size:17px}
+  .pill.blue{background:var(--blue-soft);color:var(--blue)}
+  .pill.green{background:var(--green-soft);color:var(--green)}
+  h2.day{font-size:24px;margin:34px 4px 14px;color:var(--blue)}
+  h2.day .week{color:var(--muted);font-size:19px;font-weight:400;margin-left:8px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px 22px;margin:0 0 16px;box-shadow:0 4px 18px rgba(98,124,145,.22)}
+  a.card{display:block;text-decoration:none;color:inherit}
+  a.card:active{transform:scale(.99)}
+  .card h3{font-size:23px;margin:0 0 10px;line-height:1.4}
+  .when{font-size:21px;font-weight:700}
+  .where{font-size:21px}
+  .row{margin:2px 0}
+  .label{color:var(--muted)}
+  .tag{display:inline-block;border-radius:999px;padding:2px 14px;font-size:16px;
+    font-weight:700;margin-left:8px;vertical-align:2px}
+  .tag.room{background:var(--blue-soft);color:var(--blue)}
+  .tag.ready{background:var(--green-soft);color:var(--green)}
+  .tag.wait{background:var(--amber-soft);color:var(--amber)}
+  .note{color:var(--muted);margin:10px 0 0}
+  .enter{margin-top:14px;font-weight:700;color:var(--blue)}
+  .rest{background:var(--green-soft);border-color:transparent}
+  .rest h3{color:var(--green)}
+  ul{margin:8px 0;padding-left:26px}
+  li{margin:6px 0}
+  .timeline .row{display:flex;gap:14px}
+  .timeline .date{flex:0 0 118px;font-weight:700}
+  footer{color:var(--muted);font-size:16px;text-align:center;margin-top:36px}
+  .view{display:none}
+  .view.active{display:block}
+  .back{display:inline-block;margin:6px 0 18px;color:var(--blue);font-weight:700;
+    text-decoration:none;font-size:20px}
+  details{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:6px 22px;margin:0 0 16px;box-shadow:0 4px 18px rgba(98,124,145,.22)}
+  summary{font-size:22px;font-weight:700;padding:14px 0;cursor:pointer;color:var(--blue)}
+  .material{padding-bottom:16px}
+  .material h4{font-size:22px;color:var(--accent);margin:26px 0 8px}
+  .material h5{font-size:20px;margin:20px 0 6px}
+  .material p{margin:10px 0}
+  .material hr{border:none;border-top:1px solid var(--line);margin:22px 0}
+  .material .quote{color:var(--muted)}
+  .paper-toggle{display:flex;gap:12px;margin:0 0 18px}
+  .paper-toggle button{flex:1;font:inherit;font-size:21px;font-weight:700;cursor:pointer;
+    border:2px solid var(--line);border-radius:16px;background:var(--card);color:var(--muted);
+    padding:14px 0}
+  .paper-toggle button.on{background:var(--accent);border-color:var(--accent);color:var(--card)}
+  .paper-view{display:none}
+  .paper-view.active{display:block}
+  .scorebar{position:sticky;top:10px;z-index:5;background:var(--card);border:1px solid var(--line);
+    border-radius:16px;padding:12px 18px;margin:0 0 18px;font-weight:700;
+    box-shadow:0 4px 18px rgba(98,124,145,.25)}
+  .scorebar button{float:right;font:inherit;font-size:16px;border:1px solid var(--line);
+    background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 14px;cursor:pointer}
+  .q{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px 20px;margin:0 0 16px;box-shadow:0 4px 18px rgba(98,124,145,.18)}
+  .q .stem{font-weight:700;margin:0 0 12px;white-space:pre-wrap}
+  .q .stem .no{color:var(--blue)}
+  .opt{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;
+    background:var(--green-soft);border:2px solid transparent;border-radius:14px;
+    padding:12px 16px;margin:8px 0}
+  .opt .key{font-weight:700;color:var(--blue);margin-right:10px}
+  .opt.picked{border-color:var(--blue);background:var(--blue-soft)}
+  .opt.right{border-color:var(--green);background:var(--green-soft)}
+  .opt.wrong{border-color:#d9534f;background:#fbe3e1;color:#7a1f1a}
+  @media (prefers-color-scheme: dark){.opt.wrong{background:#4a2320;color:#ffd9d5}}
+  .checkbtn{font:inherit;font-weight:700;cursor:pointer;border:none;border-radius:999px;
+    background:var(--accent);color:var(--card);padding:10px 26px;margin-top:10px}
+  .feedback{margin-top:12px;font-weight:700;display:none}
+  .feedback.ok{display:block;color:var(--green)}
+  .feedback.no{display:block;color:#c0392b}
+  @media (prefers-color-scheme: dark){.feedback.no{color:#ff9d94}}
+  .ref{display:none;margin-top:12px;background:var(--green-soft);border-radius:14px;
+    padding:14px 18px;white-space:pre-wrap}
+  .ref.show{display:block}
+  .ref .reftitle{font-weight:700;color:var(--green)}
+  textarea{width:100%;font:inherit;color:inherit;background:var(--green-soft);
+    border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:96px}
+  .numrow{display:flex;align-items:center;gap:12px;margin:10px 0;flex-wrap:wrap}
+  .numrow label{font-weight:700}
+  .numrow input{font:inherit;color:inherit;width:130px;background:var(--green-soft);
+    border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+  .peekbtn{font:inherit;font-weight:700;cursor:pointer;border:2px solid var(--blue);
+    border-radius:999px;background:var(--card);color:var(--blue);padding:8px 22px;margin:10px 0 0 10px}
+  .selfmark{display:none;margin-top:12px;gap:10px}
+  .selfmark.show{display:flex}
+  .selfmark button{font:inherit;font-weight:700;cursor:pointer;border-radius:999px;
+    padding:8px 20px;border:2px solid var(--line);background:var(--card);color:inherit}
+  .selfmark button.on{border-color:var(--green);background:var(--green-soft)}
+  @media (max-width:480px){body{font-size:18px}h1{font-size:28px}.timeline .date{flex-basis:104px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>数智供应链管理</h1>
+  <p class="sub">1 月 12 日周二 · 上午 8:30 – 10:30 · B4-104 阶梯教室 · 同课合班</p>
+  <p class="sub">单选点了立刻判对错。多选、计算填好点「检查」。简答和综合先自己写，点「检查」看参考要点，也可以直接点「直接看答案」。</p>
+</header>
+<div class="paper-toggle"><button id="tab-p0" class="on" onclick="switchPaper(0)">试卷一</button><button id="tab-p1" onclick="switchPaper(1)">试卷二</button></div>
+<div class="paper-view active" id="paper-0">
+<div class="scorebar" id="score-p0">已答 0 / 28 · 答对 0<button onclick="resetPaper(0)">重做这套</button></div>
+<h2 class="day">一、单选题</h2>
+<section class="q" id="q-p0-单选-1" data-paper="0" data-type="single" data-answer="B">
+<p class="stem"><span class="no">1.</span> 果农把鲜桃卖给加工厂，加工厂制成罐头。谁是加工厂的原料供应商？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>罐头超市</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>种桃的果农</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>罐头购买者</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>超市收银员</button>
+<p class="feedback"></p>
+</section>
+<section class="q" id="q-p0-单选-2" data-paper="0" data-type="single" data-answer="D">
+<p class="stem"><span class="no">2.</span> 顾客用手机向书店支付书款。这笔款项的转移属于哪一种流？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>物流</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>商流</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>信息流</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>资金流</button>
+<p class="feedback"></p>
+</section>
+<section class="q" id="q-p0-单选-3" data-paper="0" data-type="single" data-answer="A">
+<p class="stem"><span class="no">3.</span> 面包店收到生日蛋糕订单后才开始制作。直接触发制作的是哪项信息？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>顾客的实际订单</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>去年的销量</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>本月的产能</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>上周的预测</button>
+<p class="feedback"></p>
+</section>
+<section class="q" id="q-p0-单选-4" data-paper="0" data-type="single" data-answer="C">
+<p class="stem"><span class="no">4.</span> 店长要为今天补货，系统却只显示上个月的库存。数据最明显的问题是什么？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>统计单位不统一</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>同一记录重复</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>更新不及时</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>商品名称有误</button>
+<p class="feedback"></p>
+</section>
+<section class="q" id="q-p0-单选-5" data-paper="0" data-type="single" data-answer="B">
+<p class="stem"><span class="no">5.</span> 设计公司委托工厂按图纸生产。这属于哪项业务安排？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>联合盘点</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>生产外包</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>门店补货</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>分散采购</button>
+<p class="feedback"></p>
+</section>
+<section class="q" id="q-p0-单选-6" data-paper="0" data-type="single" data-answer="C">
+<p class="stem"><span class="no">6.</span> 超市向供应商共享库存，双方约定由供应商决定何时补货。这是哪种模式？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>集中采购</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>顾客自提</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>供应商管理库存</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>定期比价</button>
+<p class="feedback"></p>
+</section>
+<section class="q" id="q-p0-单选-7" data-paper="0" data-type="single" data-answer="A">
+<p class="stem"><span class="no">7.</span> 计划员想查清生产一把椅子要用几个椅脚，应先看哪份资料？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>物料清单</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>销售发票</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>运费记录</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>员工排班表</button>
+<p class="feedback"></p>
+</section>
+<section class="q" id="q-p0-单选-8" data-paper="0" data-type="single" data-answer="D">
+<p class="stem"><span class="no">8.</span> 车间按下一道工序实际需要的时间和数量送料。这体现了哪种生产思想？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>按年备料</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>提前囤货</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>大批量推送</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>准时制生产</button>
+<p class="feedback"></p>
+</section>
+<section class="q" id="q-p0-单选-9" data-paper="0" data-type="single" data-answer="C">
+<p class="stem"><span class="no">9.</span> 同一款礼盒先统一装好内盒，等顾客选定图案再套外封。哪一步被推迟了？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>采购内盒</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>制作商品</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>确定外封样式</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>准备通用内盒</button>
+<p class="feedback"></p>
+</section>
+<section class="q" id="q-p0-单选-10" data-paper="0" data-type="single" data-answer="A">
+<p class="stem"><span class="no">10.</span> 店长根据近几个月的销量估计下月销量。他主要在做什么？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>需求预测</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>质量检验</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>运输结算</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>供应商审核</button>
+<p class="feedback"></p>
+</section>
+<section class="q" id="q-p0-单选-11" data-paper="0" data-type="single" data-answer="B">
+<p class="stem"><span class="no">11.</span> 商店为应对送货车偶尔晚到，额外留了 20 箱货。这 20 箱属于哪类库存？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>在途库存</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>安全库存</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>季节性库存</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>展销样品</button>
+<p class="feedback"></p>
+</section>
+<section class="q" id="q-p0-单选-12" data-paper="0" data-type="single" data-answer="D">
+<p class="stem"><span class="no">12.</span> 商品已经离开供货仓，正在送往门店的路上。这批商品属于哪类库存？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>门店现货</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>退货库存</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>积压库存</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>在途库存</button>
+<p class="feedback"></p>
+</section>
+<section class="q" id="q-p0-单选-13" data-paper="0" data-type="single" data-answer="C">
+<p class="stem"><span class="no">13.</span> 顾客最在意快递能否在承诺日期送达。哪项指标最能回答这个问题？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>平均库存金额</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>供应商数量</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>订单准时交付率</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>采购总金额</button>
+<p class="feedback"></p>
+</section>
+<section class="q" id="q-p0-单选-14" data-paper="0" data-type="single" data-answer="B">
+<p class="stem"><span class="no">14.</span> 多家企业要共同存证，核验交接记录有无改动。哪项技术最合适？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>电子标签打印</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>区块链</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>销量平均法</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>路线规划</button>
+<p class="feedback"></p>
+</section>
+<section class="q" id="q-p0-单选-15" data-paper="0" data-type="single" data-answer="A">
+<p class="stem"><span class="no">15.</span> 收货时发现送来的商品与合同不符，要查原来约定的数量。应先看哪份记录？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>采购订单</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>车辆油耗表</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>仓库考勤表</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>门店客流表</button>
+<p class="feedback"></p>
+</section>
+<h2 class="day">二、多选题（共 5 题，每题 2 分，共 10 分）</h2>
+<p class="note">多选、少选或错选都算错。选好点「检查」。</p>
+<section class="q" id="q-p0-多选-1" data-paper="0" data-type="multi" data-answer="ABD">
+<p class="stem"><span class="no">1.</span> 采购员要了解供应商能否稳定供货。哪些记录有助于作出判断？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>近三个月的准时交货记录</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>下月可供货的产能表</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>零售门店的客流记录</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>以往缺货或断供的记录</button>
+<button class="checkbtn" onclick="checkMulti(this)">检查</button>
+<p class="feedback"></p>
+</section>
+<section class="q" id="q-p0-多选-2" data-paper="0" data-type="multi" data-answer="BCD">
+<p class="stem"><span class="no">2.</span> 网店准备与快递公司约定服务标准。下列哪些内容直接关系到配送服务质量？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>商品的采购单价</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>承诺送达时限</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>包裹破损处理规则</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>物流状态更新要求</button>
+<button class="checkbtn" onclick="checkMulti(this)">检查</button>
+<p class="feedback"></p>
+</section>
+<section class="q" id="q-p0-多选-3" data-paper="0" data-type="multi" data-answer="AC">
+<p class="stem"><span class="no">3.</span> 仓库长期存放过多的换季商品，可能出现哪些后果？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>占用流动资金</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>降低仓储费用</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>过季后需要折价</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>加快资金回笼</button>
+<button class="checkbtn" onclick="checkMulti(this)">检查</button>
+<p class="feedback"></p>
+</section>
+<section class="q" id="q-p0-多选-4" data-paper="0" data-type="multi" data-answer="BD">
+<p class="stem"><span class="no">4.</span> 同一商品在门店按箱、仓库按瓶登记。合并数据前应做哪些事？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>直接相加两个数量</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>核对每箱装几瓶</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>按商品售价排序</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>按统一单位换算</button>
+<button class="checkbtn" onclick="checkMulti(this)">检查</button>
+<p class="feedback"></p>
+</section>
+<section class="q" id="q-p0-多选-5" data-paper="0" data-type="multi" data-answer="ABC">
+<p class="stem"><span class="no">5.</span> 门店与工厂安排下月生产时，哪些消息会直接影响销量判断？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>门店实际销量</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>未来的促销安排</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>近期缺货记录</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>今年仓库折旧金额</button>
+<button class="checkbtn" onclick="checkMulti(this)">检查</button>
+<p class="feedback"></p>
+</section>
+<h2 class="day">三、简答题（共 5 题，每题 5 分，共 25 分）</h2>
+<section class="q" id="q-p0-简答-1" data-paper="0" data-type="text" data-answer="">
+<p class="stem"><span class="no">1.</span> 仓库把一箱书送到门店，又把到货时间发给店长。两项活动分别属于哪种流？各说出流动的是什么。</p>
+<textarea placeholder="先自己写，再点检查"></textarea>
+<button class="checkbtn" onclick="checkText(this)" data-keywords="[&quot;物流&quot;, &quot;信息流&quot;]">检查</button>
+<button class="peekbtn" onclick="toggleAnswer(this)">直接看答案</button>
+<p class="feedback"></p>
+<div class="ref"><span class="reftitle">参考要点</span>
+送书是物流，流动的是实物：一箱书。
+发到货时间是信息流，流动的是信息：到货时间。</div>
+<div class="selfmark"><button onclick="selfMark(this,true)">我答对了</button><button onclick="selfMark(this,false)">还没答对</button></div>
+</section>
+<section class="q" id="q-p0-简答-2" data-paper="0" data-type="text" data-answer="">
+<p class="stem"><span class="no">2.</span> 一家网店把配送交给快递公司。说出这样做的一项好处、一项风险，并说出网店可怎样发现这一风险。</p>
+<textarea placeholder="先自己写，再点检查"></textarea>
+<button class="checkbtn" onclick="checkText(this)" data-keywords="[&quot;配送/外包/网点&quot;, &quot;晚到/破损/质量/风险&quot;, &quot;准时/投诉/记录&quot;]">检查</button>
+<button class="peekbtn" onclick="toggleAnswer(this)">直接看答案</button>
+<p class="feedback"></p>
+<div class="ref"><span class="reftitle">参考要点</span>
+好处：网店不用自建配送。能专心卖货。还能用快递的网点，送得更广。
+风险：网店管不住配送质量。可能晚到、破损。顾客会怪网店。
+怎样发现：看准时交付率。看破损和投诉记录。看物流状态更新是否及时。</div>
+<div class="selfmark"><button onclick="selfMark(this,true)">我答对了</button><button onclick="selfMark(this,false)">还没答对</button></div>
+</section>
+<section class="q" id="q-p0-简答-3" data-paper="0" data-type="text" data-answer="">
+<p class="stem"><span class="no">3.</span> 除了报价，采购员还应从哪两个方面评价供应商？举出一份可用来核实其中一个方面的记录。</p>
+<textarea placeholder="先自己写，再点检查"></textarea>
+<button class="checkbtn" onclick="checkText(this)" data-keywords="[&quot;质量&quot;, &quot;交货/准时/产能&quot;, &quot;记录&quot;]">检查</button>
+<button class="peekbtn" onclick="toggleAnswer(this)">直接看答案</button>
+<p class="feedback"></p>
+<div class="ref"><span class="reftitle">参考要点</span>
+两个方面：质量是否稳定。交货是否准时、稳定。也可以写供货产能、服务。
+核实记录例子：近三个月准时交货记录。可以核实交货是否准时。</div>
+<div class="selfmark"><button onclick="selfMark(this,true)">我答对了</button><button onclick="selfMark(this,false)">还没答对</button></div>
+</section>
+<section class="q" id="q-p0-简答-4" data-paper="0" data-type="text" data-answer="">
+<p class="stem"><span class="no">4.</span> 一款水杯有三种杯身、两种杯盖，接口相同，可自由组合。这是哪种生产方法？为什么它能提供更多款式？</p>
+<textarea placeholder="先自己写，再点检查"></textarea>
+<button class="checkbtn" onclick="checkText(this)" data-keywords="[&quot;模块化&quot;, &quot;组合&quot;, &quot;6/六&quot;]">检查</button>
+<button class="peekbtn" onclick="toggleAnswer(this)">直接看答案</button>
+<p class="feedback"></p>
+<div class="ref"><span class="reftitle">参考要点</span>
+模块化生产。
+杯身和杯盖是标准模块。接口相同，能自由组合。
+3 种杯身 × 2 种杯盖 ＝ 6 种款式。模块不多，款式却多。</div>
+<div class="selfmark"><button onclick="selfMark(this,true)">我答对了</button><button onclick="selfMark(this,false)">还没答对</button></div>
+</section>
+<section class="q" id="q-p0-简答-5" data-paper="0" data-type="text" data-answer="">
+<p class="stem"><span class="no">5.</span> 包装厂已经交货，买方约定两个月后付款。这笔未收货款叫什么？如果包装厂急需买纸板，可以怎样利用它提前取得资金？</p>
+<textarea placeholder="先自己写，再点检查"></textarea>
+<button class="checkbtn" onclick="checkText(this)" data-keywords="[&quot;应收账款&quot;, &quot;融资/质押/转让/保理&quot;]">检查</button>
+<button class="peekbtn" onclick="toggleAnswer(this)">直接看答案</button>
+<p class="feedback"></p>
+<div class="ref"><span class="reftitle">参考要点</span>
+这笔钱叫应收账款。
+用法：做应收账款融资。把应收账款质押或转让给银行、保理公司。提前拿到钱去买纸板。</div>
+<div class="selfmark"><button onclick="selfMark(this,true)">我答对了</button><button onclick="selfMark(this,false)">还没答对</button></div>
+</section>
+<h2 class="day">四、计算题（共 2 题，共 25 分）</h2>
+<section class="q" id="q-p0-计算-1" data-paper="0" data-type="mixed" data-answer="">
+<p class="stem"><span class="no">1.</span> 1. 校园文具店订笔记本（15 分）
+文具店最近三个营业日分别售出 18 本、24 本和 18 本笔记本。
+下一营业日没有促销。
+店长用最近三天销量的简单平均数预测下一天销量。
+
+（1）三天合计售出多少本？（4 分）
+（2）按店长的方法，下一天的预测销量是多少本？（5 分）
+（3）下一天开门前只有 14 本，无在途订单。若只补足预测需求，还要订多少本？说明只订这个数量的理由。（6 分）</p>
+<div class="numrow"><label>（1）三天合计（本）</label><input type="number" inputmode="decimal" data-answer="60"><button class="checkbtn" onclick="checkNum(this)">检查</button></div>
+<div class="numrow"><label>（2）预测销量（本）</label><input type="number" inputmode="decimal" data-answer="20"><button class="checkbtn" onclick="checkNum(this)">检查</button></div>
+<div class="numrow"><label>（3）还要订（本）</label><input type="number" inputmode="decimal" data-answer="6"><button class="checkbtn" onclick="checkNum(this)">检查</button></div>
+<button class="peekbtn" onclick="toggleAnswer(this)">直接看答案</button>
+<p class="feedback"></p>
+<div class="ref"><span class="reftitle">参考要点</span>
+（1）18 ＋ 24 ＋ 18 ＝ 60 本。
+（2）60 ÷ 3 ＝ 20 本。
+（3）20 － 14 ＝ 6 本。再订 6 本。
+理由：只补足预测的 20 本就行。多订会积压，占钱、占地方。</div>
+</section>
+<section class="q" id="q-p0-计算-2" data-paper="0" data-type="mixed" data-answer="">
+<p class="stem"><span class="no">2.</span> 2. 快递站核对送达情况（10 分）
+快递站统计本周应送且已送达的 40 单包裹。
+其中 36 单在承诺日期内送达。
+站点的准时交付率目标为 95%。
+准时交付率 ＝ 准时送达单数 ÷ 应送单数 × 100%。
+
+（1）本周准时交付率是多少？（5 分）
+（2）按 40 单计算，至少要准时送达多少单才能达标？本周还差几单？（5 分）</p>
+<div class="numrow"><label>（1）准时交付率（%）</label><input type="number" inputmode="decimal" data-answer="90"><button class="checkbtn" onclick="checkNum(this)">检查</button></div>
+<div class="numrow"><label>（2）至少准时送达（单）</label><input type="number" inputmode="decimal" data-answer="38"><button class="checkbtn" onclick="checkNum(this)">检查</button></div>
+<div class="numrow"><label>（2）还差（单）</label><input type="number" inputmode="decimal" data-answer="2"><button class="checkbtn" onclick="checkNum(this)">检查</button></div>
+<button class="peekbtn" onclick="toggleAnswer(this)">直接看答案</button>
+<p class="feedback"></p>
+<div class="ref"><span class="reftitle">参考要点</span>
+（1）36 ÷ 40 × 100% ＝ 90%。
+（2）40 × 95% ＝ 38 单。至少 38 单。
+38 － 36 ＝ 2 单。还差 2 单。</div>
+</section>
+<h2 class="day">五、综合应用题（共 1 题，共 25 分）</h2>
+<section class="q" id="q-p0-综合-1" data-paper="0" data-type="mixed" data-answer="">
+<p class="stem"><span class="no">1.</span> 校园超市的果汁订单
+校园超市只从一个配送中心进果汁。
+配送中心只为这家超市向饮料厂订货。
+三方用相同规格的箱子计量。
+图 1 记录了上周和本周的数据。
+
+过去，配送中心只看超市的订单，饮料厂只看配送中心的订单。
+两个环节都担心缺货，常在下单时多加几箱。
+
+图 1：
+
+- 顾客实际购买：100 箱 → 110 箱
+- 超市向配送中心订货：100 箱 → 130 箱
+- 配送中心向饮料厂订货：100 箱 → 160 箱
+
+每框左为上周，右为本周。
+
+（1）根据图 1，顾客比上周多买几箱？配送中心向饮料厂多订几箱？（6 分）
+（2）从顾客到饮料厂，数量的波动发生了什么变化？这种现象叫什么？结合材料说出一个原因。（6 分）
+（3）超市每天可以共享哪两项数据？分别说明配送中心怎样用它们补货。（6 分）
+（4）一周总需求相同，把一次大订单均匀拆成几次小订单，对订单波动和工厂排产各有什么影响？配送中心应和饮料厂约定什么，以便这样补货？（7 分）
+
+---</p>
+<div class="numrow"><label>（1）顾客多买（箱）</label><input type="number" inputmode="decimal" data-answer="10"><button class="checkbtn" onclick="checkNum(this)">检查</button></div>
+<div class="numrow"><label>（1）配送中心多订（箱）</label><input type="number" inputmode="decimal" data-answer="60"><button class="checkbtn" onclick="checkNum(this)">检查</button></div>
+<textarea placeholder="把你的答案写在这里，再点检查"></textarea>
+<button class="checkbtn" onclick="checkText(this)" data-keywords="[&quot;波动/放大/越来越大&quot;, &quot;牛鞭效应&quot;, &quot;缺货/多加/只看订单/真实&quot;]">检查</button>
+<button class="peekbtn" onclick="toggleAnswer(this)">直接看答案</button>
+<p class="feedback"></p>
+<div class="ref"><span class="reftitle">参考要点</span>
+（1）顾客多买：110 － 100 ＝ 10 箱。
+配送中心多订：160 － 100 ＝ 60 箱。
+
+（2）波动越来越大。顾客只多了 10 箱。到饮料厂变成多 60 箱。
+这叫牛鞭效应。
+原因：每个环节只看上一级的订单。看不到顾客真实购买量。又怕缺货，下单时多加几箱。一层一层放大。
+
+（3）共享一：顾客实际销量。配送中心按真实卖出的量补货。不按超市放大的订单猜。
+共享二：超市现有库存。配送中心先看还剩多少。库存够就不多补。库存低了再补。
+
+（4）对波动：小订单更均匀。波动变小。不再忽多忽少。
+对排产：工厂能平稳排产。不用突然赶工。也不容易闲着。
+要约定：小批量、多批次订货的安排。比如订货次数和时间、每次数量、送货时限。这样配送中心才能分次补货。
+
+---</div>
+<div class="selfmark"><button onclick="selfMark(this,true)">我答对了</button><button onclick="selfMark(this,false)">还没答对</button></div>
+</section>
+</div>
+<div class="paper-view" id="paper-1">
+<div class="scorebar" id="score-p1">已答 0 / 28 · 答对 0<button onclick="resetPaper(1)">重做这套</button></div>
+<h2 class="day">一、单选题</h2>
+<section class="q" id="q-p1-单选-1" data-paper="1" data-type="single" data-answer="B">
+<p class="stem"><span class="no">1.</span> 鞋厂把运动鞋交给经销商，经销商再把鞋卖给商店。哪一方直接向商店供货？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>鞋厂</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>经销商</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>鞋底厂</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>消费者</button>
+<p class="feedback"></p>
+</section>
+<section class="q" id="q-p1-单选-2" data-paper="1" data-type="single" data-answer="D">
+<p class="stem"><span class="no">2.</span> 文具店希望库存能更快卖出去。最适合观察哪项指标？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>平均配送距离</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>平均采购单价</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>订货提前期</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>库存周转天数</button>
+<p class="feedback"></p>
+</section>
+<section class="q" id="q-p1-单选-3" data-paper="1" data-type="single" data-answer="A">
+<p class="stem"><span class="no">3.</span> 工厂根据开学季销量预测，在收到门店订单前先备好一批文具。这是什么方式？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>推式生产</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>按订单设计</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>按订单采购</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>按订单装配</button>
+<p class="feedback"></p>
+</section>
+<section class="q" id="q-p1-单选-4" data-paper="1" data-type="single" data-answer="C">
+<p class="stem"><span class="no">4.</span> 系统记录有 100 件雨衣，实盘只有 60 件。数据有什么问题？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>资料过于详细</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>单位过多</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>数量不准确</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>分类太细</button>
+<p class="feedback"></p>
+</section>
+<section class="q" id="q-p1-单选-5" data-paper="1" data-type="single" data-answer="C">
+<p class="stem"><span class="no">5.</span> 体育馆让专业运输公司配送器材，自己专心办赛事。它外包的是哪个环节？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>产品设计</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>活动报名</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>运输配送</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>财务审批</button>
+<p class="feedback"></p>
+</section>
+<section class="q" id="q-p1-单选-6" data-paper="1" data-type="single" data-answer="B">
+<p class="stem"><span class="no">6.</span> 几家分店合在一起，统一向同一供货商采购打印纸。这属于哪种采购方式？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>分散采购</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>集中采购</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>顾客自购</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>寄售管理</button>
+<p class="feedback"></p>
+</section>
+<section class="q" id="q-p1-单选-7" data-paper="1" data-type="single" data-answer="A">
+<p class="stem"><span class="no">7.</span> 车间第二道工序最慢，待加工品常在这里排队。它是哪类环节？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>生产瓶颈</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>配送节点</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>集中采购点</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>安全库存点</button>
+<p class="feedback"></p>
+</section>
+<section class="q" id="q-p1-单选-8" data-paper="1" data-type="single" data-answer="D">
+<p class="stem"><span class="no">8.</span> 饮料厂收到生产看板后，按看板数量灌装。看板主要传递哪种信息？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>年度利润目标</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>客户信用等级</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>运输费率</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>本次生产指令</button>
+<p class="feedback"></p>
+</section>
+<section class="q" id="q-p1-单选-9" data-paper="1" data-type="single" data-answer="B">
+<p class="stem"><span class="no">9.</span> 手机厂用可互换的标准部件装出不同配置。这种做法称为什么？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>整机报废</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>模块化生产</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>随机发料</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>分散采购</button>
+<p class="feedback"></p>
+</section>
+<section class="q" id="q-p1-单选-10" data-paper="1" data-type="single" data-answer="D">
+<p class="stem"><span class="no">10.</span> 商家向顾客发问卷，了解想买的书包款式。这是哪种方法？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>账款核对</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>库存盘点</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>质量抽检</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>市场调查</button>
+<p class="feedback"></p>
+</section>
+<section class="q" id="q-p1-单选-11" data-paper="1" data-type="single" data-answer="A">
+<p class="stem"><span class="no">11.</span> 仓库把资金占用额高的少数物品列为 A 类。这类物品适合怎样管理？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>重点跟踪和盘点</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>按颜色分类</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>只在年底盘点</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>全交门店自管</button>
+<p class="feedback"></p>
+</section>
+<section class="q" id="q-p1-单选-12" data-paper="1" data-type="single" data-answer="C">
+<p class="stem"><span class="no">12.</span> 仓库每周一检查库存，根据现有数量决定是否补货。这属于哪类检查方式？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>连续逐笔检查</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>按顾客检查</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>定期检查</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>按运费检查</button>
+<p class="feedback"></p>
+</section>
+<section class="q" id="q-p1-单选-13" data-paper="1" data-type="single" data-answer="A">
+<p class="stem"><span class="no">13.</span> 一份订单从接收到完成交付用了 3 天。这个时长最直接反映哪种能力？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>订单响应速度</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>价格谈判</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>库存分类</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>现金结算</button>
+<p class="feedback"></p>
+</section>
+<section class="q" id="q-p1-单选-14" data-paper="1" data-type="single" data-answer="D">
+<p class="stem"><span class="no">14.</span> 经销商把库内货物作为质押向银行融资。银行主要依据哪一项资产？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>店铺客流</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>客户评价</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>员工人数</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>库存商品</button>
+<p class="feedback"></p>
+</section>
+<section class="q" id="q-p1-单选-15" data-paper="1" data-type="single" data-answer="B">
+<p class="stem"><span class="no">15.</span> 同一笔业务在仓库系统和门店系统里使用不同商品编码，应先采取哪项措施？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>延长供货期</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>建立编码对应关系</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>提高零售价</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>增加订货量</button>
+<p class="feedback"></p>
+</section>
+<h2 class="day">二、多选题（共 5 题，每题 2 分，共 10 分）</h2>
+<p class="note">多选、少选或错选都算错。选好点「检查」。</p>
+<section class="q" id="q-p1-多选-1" data-paper="1" data-type="multi" data-answer="ABC">
+<p class="stem"><span class="no">1.</span> 工厂要准备下周的用料计划，需要核对哪些资料？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>计划生产的成品数量</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>产品所需的零件清单</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>可用的零件库存</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>本月招待费报表</button>
+<button class="checkbtn" onclick="checkMulti(this)">检查</button>
+<p class="feedback"></p>
+</section>
+<section class="q" id="q-p1-多选-2" data-paper="1" data-type="multi" data-answer="BCD">
+<p class="stem"><span class="no">2.</span> 服装店想减少断货后无法供货的风险。哪些措施可以起到这个作用？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>所有品种都停订一个月</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>为重要商品保留安全库存</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>给关键材料找备用供应商</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>及时跟踪供应商的发货情况</button>
+<button class="checkbtn" onclick="checkMulti(this)">检查</button>
+<p class="feedback"></p>
+</section>
+<section class="q" id="q-p1-多选-3" data-paper="1" data-type="multi" data-answer="AD">
+<p class="stem"><span class="no">3.</span> 配送中心记录一批书的实际流向。哪些属于这批书的物流活动？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>工厂装车发货</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>门店支付货款</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>银行结算运费</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>货车送至门店</button>
+<button class="checkbtn" onclick="checkMulti(this)">检查</button>
+<p class="feedback"></p>
+</section>
+<section class="q" id="q-p1-多选-4" data-paper="1" data-type="multi" data-answer="ABC">
+<p class="stem"><span class="no">4.</span> 企业考虑把仓储业务交给外部服务商。签约前，哪些情况值得核实？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>服务商能否按时处理订单</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>服务商能否保护业务数据</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>验收和赔付如何约定</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>网店的销售折扣</button>
+<button class="checkbtn" onclick="checkMulti(this)">检查</button>
+<p class="feedback"></p>
+</section>
+<section class="q" id="q-p1-多选-5" data-paper="1" data-type="multi" data-answer="AC">
+<p class="stem"><span class="no">5.</span> 门店为暑假安排进货，哪些情况可能让今年销量与去年同期不同？（ ）</p>
+<button class="opt" data-key="A" onclick="pick(this)"><span class="key">A</span>今年多办了一场大型活动</button>
+<button class="opt" data-key="B" onclick="pick(this)"><span class="key">B</span>门店调整内部对账日</button>
+<button class="opt" data-key="C" onclick="pick(this)"><span class="key">C</span>新开了竞争门店</button>
+<button class="opt" data-key="D" onclick="pick(this)"><span class="key">D</span>仓库统一调整货位编号</button>
+<button class="checkbtn" onclick="checkMulti(this)">检查</button>
+<p class="feedback"></p>
+</section>
+<h2 class="day">三、简答题（共 5 题，每题 5 分，共 25 分）</h2>
+<section class="q" id="q-p1-简答-1" data-paper="1" data-type="text" data-answer="">
+<p class="stem"><span class="no">1.</span> 门店同一天收到两份销量，分别写着“10 箱”和“96 瓶”。要把它们合在一张报表，至少要先核对什么？写出两项，再说明直接相加有什么问题。</p>
+<textarea placeholder="先自己写，再点检查"></textarea>
+<button class="checkbtn" onclick="checkText(this)" data-keywords="[&quot;同一种/商品&quot;, &quot;每箱/单位/换算&quot;, &quot;相加/算错/没有意义&quot;]">检查</button>
+<button class="peekbtn" onclick="toggleAnswer(this)">直接看答案</button>
+<p class="feedback"></p>
+<div class="ref"><span class="reftitle">参考要点</span>
+先核对两项：
+一，是不是同一种商品。
+二，每箱装几瓶，单位怎么换算。
+也可以核对：是不是同一天、会不会重复记了。
+直接相加的问题：10 箱和 96 瓶单位不同。10 ＋ 96 ＝ 106，这个数没有意义。会把总量算错。必须先换成同一个单位，再相加。</div>
+<div class="selfmark"><button onclick="selfMark(this,true)">我答对了</button><button onclick="selfMark(this,false)">还没答对</button></div>
+</section>
+<section class="q" id="q-p1-简答-2" data-paper="1" data-type="text" data-answer="">
+<p class="stem"><span class="no">2.</span> 两家门店各自压着一批卖不动的雨伞，另一家却常断货。说明三家共享库存数量后可以采取什么行动，以及这样做的两个好处。</p>
+<textarea placeholder="先自己写，再点检查"></textarea>
+<button class="checkbtn" onclick="checkText(this)" data-keywords="[&quot;调拨/调货&quot;, &quot;积压&quot;, &quot;断货&quot;]">检查</button>
+<button class="peekbtn" onclick="toggleAnswer(this)">直接看答案</button>
+<p class="feedback"></p>
+<div class="ref"><span class="reftitle">参考要点</span>
+行动：把压货门店的雨伞调拨给常断货的那家。先调货，不急着新进货。
+好处一：减少积压。压着的伞能卖出去，少占资金和地方。
+好处二：减少断货。缺货的店有货卖，少丢销售。</div>
+<div class="selfmark"><button onclick="selfMark(this,true)">我答对了</button><button onclick="selfMark(this,false)">还没答对</button></div>
+</section>
+<section class="q" id="q-p1-简答-3" data-paper="1" data-type="text" data-answer="">
+<p class="stem"><span class="no">3.</span> 某厂每次都从同一家供应商买关键零件。如果这家供应商临时停产，会出现什么问题？写出一种事先准备办法，并说明原因。</p>
+<textarea placeholder="先自己写，再点检查"></textarea>
+<button class="checkbtn" onclick="checkText(this)" data-keywords="[&quot;断供/停产&quot;, &quot;备用供应商/安全库存&quot;]">检查</button>
+<button class="peekbtn" onclick="toggleAnswer(this)">直接看答案</button>
+<p class="feedback"></p>
+<div class="ref"><span class="reftitle">参考要点</span>
+问题：关键零件断供。工厂没零件就得停产。还可能交不了货。
+准备办法：提前找好备用供应商。也可以多留一点关键零件的安全库存。
+原因：主供应商一停产，能马上从别处买，或先用库存顶住。生产不停。</div>
+<div class="selfmark"><button onclick="selfMark(this,true)">我答对了</button><button onclick="selfMark(this,false)">还没答对</button></div>
+</section>
+<section class="q" id="q-p1-简答-4" data-paper="1" data-type="text" data-answer="">
+<p class="stem"><span class="no">4.</span> 校服厂要在下周交货。请写出物料需求计划需要回答的两个问题，并用“纽扣”举一个具体例子。</p>
+<textarea placeholder="先自己写，再点检查"></textarea>
+<button class="checkbtn" onclick="checkText(this)" data-keywords="[&quot;物料/需要多少&quot;, &quot;库存/采购&quot;, &quot;纽扣&quot;]">检查</button>
+<button class="peekbtn" onclick="toggleAnswer(this)">直接看答案</button>
+<p class="feedback"></p>
+<div class="ref"><span class="reftitle">参考要点</span>
+物料需求计划要回答：
+一，下周要交多少校服，需要哪些物料。
+二，每种物料需要多少，现有库存够不够，还要买多少、什么时候要到。
+纽扣例子：一件校服用 5 颗纽扣。要做 1000 件，就要 5000 颗。先扣掉仓库现有的，不够的提前采购，下周生产前到货。</div>
+<div class="selfmark"><button onclick="selfMark(this,true)">我答对了</button><button onclick="selfMark(this,false)">还没答对</button></div>
+</section>
+<section class="q" id="q-p1-简答-5" data-paper="1" data-type="text" data-answer="">
+<p class="stem"><span class="no">5.</span> 新开的小店没有往年销量记录。请写出一种估计新商品需求的办法，说明应向谁收集信息，以及这些信息怎样帮助决定首批进货量。</p>
+<textarea placeholder="先自己写，再点检查"></textarea>
+<button class="checkbtn" onclick="checkText(this)" data-keywords="[&quot;市场调查/问卷/同类店&quot;, &quot;顾客/同类门店/供应商&quot;, &quot;首批/试卖/进货量&quot;]">检查</button>
+<button class="peekbtn" onclick="toggleAnswer(this)">直接看答案</button>
+<p class="feedback"></p>
+<div class="ref"><span class="reftitle">参考要点</span>
+办法：做市场调查。发问卷，或看同类店卖得怎么样。
+向谁收集：附近的顾客。也可以问周边同类门店、供应商。
+怎样帮决定：先估出大概多少人想买、能接受什么价。再按这个需求量定首批进货。先少进一点试卖，避免一上来压太多货。</div>
+<div class="selfmark"><button onclick="selfMark(this,true)">我答对了</button><button onclick="selfMark(this,false)">还没答对</button></div>
+</section>
+<h2 class="day">四、计算题（共 2 题，第 1 小题 10 分，第 2 小题 15 分，共 25 分）</h2>
+<section class="q" id="q-p1-计算-1" data-paper="1" data-type="mixed" data-answer="">
+<p class="stem"><span class="no">1.</span> 1. 为桌椅装配准备桌腿（10 分）
+本周要装配 30 张同型号课桌，每张用 4 条桌腿。
+仓库有 40 条可用桌腿，无在途到货，也不预留安全库存。
+
+（1）这批课桌总共需用多少条桌腿？（5 分）
+（2）仓库已有的桌腿全部用于本次装配，还需采购多少条？（5 分）</p>
+<div class="numrow"><label>（1）总共需用桌腿（条）</label><input type="number" inputmode="decimal" data-answer="120"><button class="checkbtn" onclick="checkNum(this)">检查</button></div>
+<div class="numrow"><label>（2）还需采购（条）</label><input type="number" inputmode="decimal" data-answer="80"><button class="checkbtn" onclick="checkNum(this)">检查</button></div>
+<button class="peekbtn" onclick="toggleAnswer(this)">直接看答案</button>
+<p class="feedback"></p>
+<div class="ref"><span class="reftitle">参考要点</span>
+（1）30 × 4 ＝ 120 条。
+（2）120 － 40 ＝ 80 条。还需采购 80 条。</div>
+</section>
+<section class="q" id="q-p1-计算-2" data-paper="1" data-type="mixed" data-answer="">
+<p class="stem"><span class="no">2.</span> 2. 比较两家校服面料供应商（15 分）
+校服厂已把质量和交货表现都换算为百分制分数，分数越高越好。本次选择用综合得分＝质量得分×60%＋交货得分×40%。
+
+- 甲：质量得分 90，交货得分 80。
+- 乙：质量得分 80，交货得分 90。
+
+（1）甲的综合得分是多少？（5 分）
+（2）乙的综合得分是多少？（5 分）
+（3）只按本题规则，选哪家？两家相差多少分？根据权重说明为什么。（5 分）</p>
+<div class="numrow"><label>（1）甲的综合得分（分）</label><input type="number" inputmode="decimal" data-answer="86"><button class="checkbtn" onclick="checkNum(this)">检查</button></div>
+<div class="numrow"><label>（2）乙的综合得分（分）</label><input type="number" inputmode="decimal" data-answer="84"><button class="checkbtn" onclick="checkNum(this)">检查</button></div>
+<div class="numrow"><label>（3）选哪家</label></div><div data-choice-answer="甲"><button class="opt" data-key="甲" onclick="pickChoice(this)"><span class="key">甲</span></button><button class="opt" data-key="乙" onclick="pickChoice(this)"><span class="key">乙</span></button></div>
+<div class="numrow"><label>（3）两家相差（分）</label><input type="number" inputmode="decimal" data-answer="2"><button class="checkbtn" onclick="checkNum(this)">检查</button></div>
+<button class="peekbtn" onclick="toggleAnswer(this)">直接看答案</button>
+<p class="feedback"></p>
+<div class="ref"><span class="reftitle">参考要点</span>
+（1）甲：90 × 60% ＋ 80 × 40% ＝ 54 ＋ 32 ＝ 86 分。
+（2）乙：80 × 60% ＋ 90 × 40% ＝ 48 ＋ 36 ＝ 84 分。
+（3）选甲。两家相差 86 － 84 ＝ 2 分。
+理由：两家的分数是同一组数（90 和 80），但质量的权重更高，占 60%。甲的质量分更高，所以甲的综合得分更高。</div>
+</section>
+<h2 class="day">五、综合应用题（共 1 题，共 25 分）</h2>
+<section class="q" id="q-p1-综合-1" data-paper="1" data-type="mixed" data-answer="">
+<p class="stem"><span class="no">1.</span> 纪念袋制作
+今年工厂改为提前备好同规格空白袋，收到班级确认的图案和数量后才印制。各工序每天最多完成的数量见图 1。假设当天人员和工时固定，班级订单充足。
+
+图 1 纪念袋制作流程和各工序的日处理能力：
+
+- 备好空白袋：每天 100 个
+- 按订单印图：每天 60 个
+- 分班打包发货：每天 90 个
+
+三道工序串行。
+
+（1）今年哪一步可以在接单前做？哪一步必须等班级确认？分别说出依据。（6 分）
+（2）工厂把决定成品图案的时间推迟了。这属于哪种生产策略？结合去年的情况，说出它能减少哪一类积压，并说明原因。（6 分）
+（3）除了数量，印图和分班发货各需要班级提供哪一项信息？分别说出信息缺失会造成什么问题。（6 分）
+（4）根据图 1，哪道工序限制了全天成品数量？现有条件下整条线每天最多完成多少个？写出一项提高该工序能力的办法，并说明为什么。（7 分）
+
+---</p>
+<textarea placeholder="把你的答案写在这里，再点检查"></textarea>
+<button class="checkbtn" onclick="checkText(this)" data-keywords="[&quot;空白袋&quot;, &quot;印图&quot;, &quot;延迟&quot;, &quot;冷门/积压&quot;, &quot;图案&quot;, &quot;分班/收件/地址/电话&quot;, &quot;印图&quot;, &quot;60&quot;]">检查</button>
+<button class="peekbtn" onclick="toggleAnswer(this)">直接看答案</button>
+<p class="feedback"></p>
+<div class="ref"><span class="reftitle">参考要点</span>
+（1）可以在接单前做：备好空白袋。空白袋同规格、都一样，不用等图案。
+必须等班级确认：按订单印图。要等班级定了图案和数量，才知道印什么、印多少。
+依据：备空白袋是通用的一步；印图是按班级要求定制的一步。
+
+（2）策略：延迟定制（延迟差异化）。
+能减少：冷门图案纪念袋的积压。
+原因：班级确认多少才印多少，不会提前按估计多做卖不掉的图案。
+
+（3）印图需要：图案（图案的样子、样稿）。
+分班打包发货需要：分班信息（哪个班、收件人、地址、电话）。
+缺图案：没法印。不知道印什么，或者印错了还要返工。
+缺分班信息：不知道发给哪个班。可能发错班、发错人。
+
+（4）限制全天成品数量的是：按订单印图，一天最多 60 个。
+三道工序串行，最小的数决定整条线产量。
+整条线每天最多完成 60 个。
+提高办法（写一项即可）：
+一，加机器、加人手，直接扩大印图产能。
+二，把图案相同或相似的订单排在一起印，少换版，提高效率。</div>
+<div class="selfmark"><button onclick="selfMark(this,true)">我答对了</button><button onclick="selfMark(this,false)">还没答对</button></div>
+</section>
+</div>
+<footer>2026 年 12 月 30 日整理</footer>
+</div>
+<script>
+function show(){
+  var id = location.hash.replace('#','') || 'home';
+  document.querySelectorAll('.view').forEach(function(v){
+    v.classList.toggle('active', v.id === 'view-' + id);
+  });
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange', show);
+
+// ---- quiz ----
+var store = {};
+try { store = JSON.parse(localStorage.getItem('exam-quiz-v1') || '{}'); } catch(e) {}
+function save(){ try { localStorage.setItem('exam-quiz-v1', JSON.stringify(store)); } catch(e) {} }
+function unitsOf(paper){
+  var qs = document.querySelectorAll('.q[data-paper="' + paper + '"]'), units = [];
+  qs.forEach(function(q){
+    if (q.dataset.type === 'mixed'){
+      q.querySelectorAll('.numrow input').forEach(function(inp){ units.push(inp.closest('.numrow')); });
+      q.querySelectorAll('[data-choice-answer]').forEach(function(d){ units.push(d); });
+      var sm = q.querySelector('.selfmark'); if (sm) units.push(sm);
+    } else units.push(q);
+  });
+  return units;
+}
+function unitId(el){
+  var q = el.closest('.q');
+  var units = unitsOf(q.dataset.paper);
+  return q.id + ':' + units.indexOf(el);
+}
+function setUnit(el, right, extra){
+  var id = unitId(el);
+  store[id] = Object.assign({}, store[id], {done:1, right:right?1:0}, extra || {});
+  el.dataset.done = 1; el.dataset.right = right ? 1 : 0;
+  save(); updateScores();
+}
+function subunitsOf(q){
+  if (q.dataset.type === 'mixed' || q.dataset.type === 'text'){
+    var units = [];
+    q.querySelectorAll('.numrow input').forEach(function(inp){ units.push(inp.closest('.numrow')); });
+    q.querySelectorAll('[data-choice-answer]').forEach(function(d){ units.push(d); });
+    var sm = q.querySelector('.selfmark'); if (sm) units.push(sm);
+    return units.length ? units : [q];
+  }
+  return [q];
+}
+function updateScores(){
+  [0,1].forEach(function(paper){
+    var bar = document.getElementById('score-p' + paper);
+    if (!bar) return;
+    var qs = document.querySelectorAll('.q[data-paper="' + paper + '"]');
+    var done = 0, right = 0;
+    qs.forEach(function(q){
+      var subs = subunitsOf(q);
+      if (subs.every(function(u){ return u.dataset.done; })) done++;
+      if (subs.every(function(u){ return u.dataset.done && u.dataset.right == 1; })) right++;
+    });
+    bar.firstChild.textContent = '已答 ' + done + ' / ' + qs.length + ' 题 · 答对 ' + right + ' 题 ';
+  });
+}
+function feedback(q, ok, msg){
+  var f = q.querySelector('.feedback');
+  f.className = 'feedback ' + (ok ? 'ok' : 'no');
+  f.textContent = msg;
+}
+function showRef(q){ var r = q.querySelector('.ref'); if (r) r.classList.add('show'); }
+function pick(btn){
+  var q = btn.closest('.q');
+  if (q.dataset.type === 'multi'){ btn.classList.toggle('picked'); return; }
+  var ans = q.dataset.answer, key = btn.dataset.key, ok = key === ans;
+  q.querySelectorAll('.opt').forEach(function(o){
+    o.classList.remove('picked','wrong');
+    o.classList.toggle('right', o.dataset.key === ans);
+  });
+  if (!ok) btn.classList.add('wrong');
+  feedback(q, ok, ok ? '答对了 ✓' : '不对，正确答案是 ' + ans);
+  setUnit(q, ok, {picked:key});
+}
+function checkMulti(btn){
+  var q = btn.closest('.q'), ans = q.dataset.answer, picked = '';
+  q.querySelectorAll('.opt.picked').forEach(function(o){ picked += o.dataset.key; });
+  var ok = picked === ans;
+  q.querySelectorAll('.opt').forEach(function(o){
+    o.classList.toggle('right', ans.indexOf(o.dataset.key) >= 0);
+    o.classList.toggle('wrong', o.classList.contains('picked') && ans.indexOf(o.dataset.key) < 0);
+  });
+  feedback(q, ok, ok ? '答对了 ✓' : '不对，正确答案是 ' + ans.split('').join('、'));
+  setUnit(q, ok, {picked:picked});
+}
+function checkNum(btn){
+  var row = btn.closest('.numrow'), inp = row.querySelector('input');
+  var ok = inp.value !== '' && Math.abs(parseFloat(inp.value) - parseFloat(inp.dataset.answer)) < 0.01;
+  var f = row.querySelector('.numfeedback');
+  if (!f){ f = document.createElement('span'); f.className = 'numfeedback'; row.appendChild(f); }
+  f.textContent = ok ? '✓ 答对了' : '✗ 不对，答案是 ' + inp.dataset.answer;
+  f.style.fontWeight = '700'; f.style.color = ok ? 'var(--green)' : '#c0392b';
+  setUnit(row, ok, {value:inp.value});
+  showRef(btn.closest('.q'));
+}
+function pickChoice(btn){
+  var box = btn.closest('[data-choice-answer]'), ans = box.dataset.choiceAnswer;
+  var ok = btn.dataset.key === ans;
+  box.querySelectorAll('.opt').forEach(function(o){
+    o.classList.remove('wrong');
+    o.classList.toggle('right', o.dataset.key === ans);
+  });
+  if (!ok) btn.classList.add('wrong');
+  feedback(btn.closest('.q'), ok, ok ? '答对了 ✓' : '不对，应选' + ans);
+  setUnit(box, ok, {picked:btn.dataset.key});
+  showRef(btn.closest('.q'));
+}
+function checkText(btn){
+  var q = btn.closest('.q'), ta = q.querySelector('textarea');
+  var kws = JSON.parse(btn.dataset.keywords || '[]'), hit = [], miss = [];
+  kws.forEach(function(group){
+    var alts = group.split('/');
+    var found = alts.some(function(a){ return ta.value.indexOf(a) >= 0; });
+    (found ? hit : miss).push(alts[0]);
+  });
+  var msg = kws.length ? ('关键词命中 ' + hit.length + ' / ' + kws.length +
+      (miss.length ? '，还差：' + miss.join('、') : '，都提到了')) : '对照参考要点看看';
+  feedback(q, miss.length === 0, msg + '。再对照下面的参考要点，标一下自己答对没有。');
+  showRef(q);
+  var sm = q.querySelector('.selfmark'); if (sm) sm.classList.add('show');
+  var unit = sm || q;
+  store[unitId(unit)] = Object.assign({}, store[unitId(unit)], {text:ta.value, checked:1});
+  save();
+}
+function switchPaper(n){
+  [0,1].forEach(function(i){
+    var v = document.getElementById('paper-' + i);
+    if (v) v.classList.toggle('active', i === n);
+    var t = document.getElementById('tab-p' + i);
+    if (t) t.classList.toggle('on', i === n);
+  });
+  try { localStorage.setItem('exam-paper-tab', n); } catch(e) {}
+  window.scrollTo(0,0);
+}
+function toggleAnswer(btn){
+  var q = btn.closest('.q'), r = q.querySelector('.ref');
+  if (!r) return;
+  var showing = r.classList.toggle('show');
+  btn.textContent = showing ? '收起答案' : '直接看答案';
+}
+function selfMark(btn, right){
+  var sm = btn.closest('.selfmark');
+  sm.querySelectorAll('button').forEach(function(b){ b.classList.remove('on'); });
+  btn.classList.add('on');
+  setUnit(sm, right, {self:right?1:0});
+}
+function resetPaper(paper){
+  unitsOf(paper).forEach(function(u){ delete store[unitId(u)]; });
+  save();
+  document.querySelectorAll('.q[data-paper="' + paper + '"]').forEach(function(q){
+    q.querySelectorAll('.opt').forEach(function(o){ o.classList.remove('picked','right','wrong'); });
+    q.querySelectorAll('input').forEach(function(inp){ inp.value = ''; });
+    q.querySelectorAll('textarea').forEach(function(ta){ ta.value = ''; });
+    q.querySelectorAll('.numfeedback').forEach(function(f){ f.remove(); });
+    var fb = q.querySelector('.feedback');
+    if (fb){ fb.className = 'feedback'; fb.textContent = ''; }
+    var r = q.querySelector('.ref'); if (r) r.classList.remove('show');
+    var sm = q.querySelector('.selfmark');
+    if (sm){ sm.classList.remove('show');
+      sm.querySelectorAll('button').forEach(function(b){ b.classList.remove('on'); }); }
+    var peek = q.querySelector('.peekbtn'); if (peek) peek.textContent = '直接看答案';
+  });
+  unitsOf(paper).forEach(function(u){ delete u.dataset.done; delete u.dataset.right; });
+  updateScores();
+  window.scrollTo(0,0);
+}
+function restore(){
+  [0,1].forEach(function(paper){
+    unitsOf(paper).forEach(function(u){
+      var st = store[unitId(u)]; if (!st) return;
+      var q = u.closest('.q');
+      if (st.text !== undefined && q.querySelector('textarea')) q.querySelector('textarea').value = st.text;
+      if (st.checked){ showRef(q); var sm = q.querySelector('.selfmark'); if (sm) sm.classList.add('show'); }
+      if (!st.done) return;
+      u.dataset.done = 1; u.dataset.right = st.right;
+      if (u.classList.contains('q') && q.dataset.type === 'single' && st.picked){
+        q.querySelectorAll('.opt').forEach(function(o){
+          o.classList.toggle('right', o.dataset.key === q.dataset.answer);
+          o.classList.toggle('wrong', o.dataset.key === st.picked && !st.right);
+        });
+        feedback(q, !!st.right, st.right ? '答对了 ✓' : '不对，正确答案是 ' + q.dataset.answer);
+      }
+      if (u.classList.contains('q') && q.dataset.type === 'multi' && st.picked !== undefined){
+        q.querySelectorAll('.opt').forEach(function(o){
+          o.classList.toggle('picked', st.picked.indexOf(o.dataset.key) >= 0);
+          o.classList.toggle('right', q.dataset.answer.indexOf(o.dataset.key) >= 0);
+        });
+        feedback(q, !!st.right, st.right ? '答对了 ✓' : '不对，正确答案是 ' + q.dataset.answer.split('').join('、'));
+      }
+      var inp = u.querySelector && u.querySelector('input');
+      if (inp && st.value !== undefined){ inp.value = st.value; checkNumRestore(u, st); }
+      if (u.dataset && u.dataset.choiceAnswer && st.picked){
+        u.querySelectorAll('.opt').forEach(function(o){
+          o.classList.toggle('right', o.dataset.key === u.dataset.choiceAnswer);
+          o.classList.toggle('wrong', o.dataset.key === st.picked && !st.right);
+        });
+      }
+      if (u.classList.contains('selfmark')){
+        u.classList.add('show'); showRef(q);
+        var btns = u.querySelectorAll('button');
+        if (btns.length) btns[st.right ? 0 : 1].classList.add('on');
+      }
+    });
+  });
+  updateScores();
+}
+function checkNumRestore(row, st){
+  var inp = row.querySelector('input');
+  var f = document.createElement('span'); f.className = 'numfeedback';
+  f.textContent = st.right ? '✓ 答对了' : '✗ 不对，答案是 ' + inp.dataset.answer;
+  f.style.fontWeight = '700'; f.style.color = st.right ? 'var(--green)' : '#c0392b';
+  row.appendChild(f);
+}
+show();
+restore();
+try { switchPaper(parseInt(localStorage.getItem('exam-paper-tab') || '0')); } catch(e) {}
+</script>
+</body>
+</html>
